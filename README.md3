@@ -1,0 +1,49 @@
+# Munisible Multi-Agency Operational Core
+
+Operational execution engine for multi-agency resident intake, granular consent enforcement, referral lifecycle tracking, outbox dispatch, human-in-the-loop review, and outcome accountability.
+
+Developed and maintained by **New World Order Health and Wellbeing Ministries DAO LLC** to support the **Vigo County Municipal Wellbeing Task Force** and interoperate cleanly with **BEAST System 3.0** and **BEAST Family First**.
+
+---
+
+## Core Design Principles
+
+1. **Agency Authority Preserved:** This platform coordinates referrals, consent boundaries, and outcome tracking across participating organizations. Every public and community agency retains its statutory authority, independent clinical or eligibility decisions, and control over its own records.
+2. **Outcomes Over Referral Volume:** A referral is not counted as resolved merely because a message was sent. The lifecycle explicitly distinguishes `CREATED`, `CONSENT_VERIFIED`, `DISPATCHED`, `ACCEPTED`, `DECLINED`, `SERVICE_DELIVERED`, `OUTCOME_VERIFIED`, and `CLOSED_UNRESOLVED`.
+3. **Zero-Leakage PII Boundary:** Resident legal names, dates of birth, street addresses, and contact details are scrubbed at intake into HMAC-SHA256 pseudonyms (`res_<hash>`) and coarse safe-harbor cohorts before cross-agency dispatch.
+4. **42 CFR Part 2 & HIPAA Segmentation:** Behavioral health and substance use disorder (`SENSITIVE_SUD`) referrals require explicit, recipient-specific, purpose-bound, non-revoked consent grants and pause automatically in a human-review queue prior to external release.
+
+---
+
+## Repository Layout
+
+```text
+munisible-multi-agency-operational-core/
+├── .github/workflows/ci.yml           # Automated TypeScript build and test pipeline
+├── database/schema.sql                # PostgreSQL schema with PII vault & immutable audit trigger
+├── src/
+│   ├── adapters/magicLinkPortal.ts    # Single-use signed responder URLs for zero-IT agencies
+│   ├── audit/auditLog.ts              # SHA-256 hash-chained tamper-evident audit ledger
+│   ├── consent/consentGuard.ts        # Purpose, agency, expiry, and sensitivity enforcement
+│   ├── eligibility/fssaEvaluator.ts   # Advisory Indiana SNAP/Medicaid/HIP/LIHEAP/TANF/CCDF screener
+│   ├── governance/civilRightsOversight.ts # Automated consent-drift, stale-case, and equity checks
+│   ├── intake/intakeService.ts        # Consent-gated referral intake service
+│   ├── integrations/beastFamilyFirst.ts # BEAST Family First packet decomposition & outbox envelope signer
+│   ├── orchestrator/platformCoordinator.ts # End-to-end operational coordinator
+│   ├── outbox/outboxWorker.ts         # Transactional outbox dispatcher with exponential backoff
+│   ├── privacy/piiScrubber.ts         # Deterministic pseudonymization & free-text PII redaction
+│   ├── referrals/referralEngine.ts    # Deterministic referral state machine
+│   ├── registry/agencyRegistry.ts     # Partner directory enforcing MOU/DSA & sensitivity clearance
+│   ├── review/humanReviewQueue.ts     # Mandatory human-in-the-loop escalation & appeal queue
+│   ├── security/eip712Verifier.ts     # EIP-712 structured intake signature & nonce replay guard
+│   ├── types/domain.ts                # Core domain types
+│   ├── wellbeing/wellbeingMetrics.ts  # Indiana Wellbeing Performance Standard SLA & outcome metrics
+│   ├── index.ts                       # Library exports
+│   └── server.ts                      # Zero-dependency Node.js HTTP API runtime
+├── tests/
+│   ├── core.test.ts                   # Core consent, referral, and audit chain tests
+│   └── endToEndPlatform.test.ts       # Full multi-agency workflow integration test
+├── cloudbuild.yaml                    # Google Cloud Build & Cloud Run deployment manifest
+├── Dockerfile                         # Multi-stage test-gated production container
+├── package.json
+└── tsconfig.json
